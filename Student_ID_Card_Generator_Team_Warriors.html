@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student ID Card Generator | Team Warriors</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- html2canvas for High-Res Image Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts for All 11 Themes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Fredoka:wght@500;600;700&family=Great+Vibes&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      scroll-behavior: smooth;
+      background-color: #090d16;
+      color: #f8fafc;
+    }
+
+    .font-royal { font-family: 'Cinzel', 'Playfair Display', serif; }
+    .font-signature { font-family: 'Great Vibes', cursive; }
+    .font-kawaii { font-family: 'Fredoka', sans-serif; }
+    .font-esports { font-family: 'Oswald', sans-serif; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #d97706; }
+
+    /* 9:16 Aspect Ratio Card Container */
+    .id-card-aspect {
+      aspect-ratio: 9 / 16;
+      width: 100%;
+      max-width: 390px;
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+      transition: all 0.25s ease;
+    }
+
+    /* Ornate Gold Metallic Text & Gradients */
+    .gold-text {
+      background: linear-gradient(180deg, #fff3b0 0%, #f59e0b 45%, #b45309 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0px 2px 2px rgba(0, 0, 0, 0.65));
+    }
+
+    .gold-banner {
+      background: linear-gradient(90deg, #b45309 0%, #fbbf24 25%, #fef08a 50%, #fbbf24 75%, #b45309 100%);
+    }
+
+    .ornate-photo-border {
+      background: linear-gradient(135deg, #fef08a 0%, #d97706 30%, #78350f 50%, #fbbf24 75%, #92400e 100%);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.65), inset 0 0 8px rgba(255, 255, 255, 0.6);
+    }
+
+    /* Kawaii Gingham Pattern */
+    .bg-gingham-pink {
+      background-color: #fbcfe8;
+      background-image:
+        linear-gradient(90deg, rgba(244, 114, 182, 0.22) 50%, transparent 50%),
+        linear-gradient(rgba(244, 114, 182, 0.22) 50%, transparent 50%);
+      background-size: 20px 20px;
+    }
+
+    /* Kids Sky Doodle Bubble Stroke */
+    .kids-header-stroke {
+      color: #035397;
+      text-shadow:
+        -2px -2px 0 #fde047,
+         2px -2px 0 #fde047,
+        -2px  2px 0 #fde047,
+         2px  2px 0 #fde047,
+         0px  3px 0 #0284c7;
+    }
+
+    /* Cyber Carbon Subtle Pattern */
+    .bg-cyber-carbon {
+      background-color: #1f2226;
+      background-image: radial-gradient(rgba(132, 204, 22, 0.08) 1px, transparent 1px);
+      background-size: 14px 14px;
+    }
+
+    /* Damask Luxury Pattern Overlay */
+    .bg-damask-overlay {
+      background-image: radial-gradient(circle at 25% 25%, rgba(251, 191, 36, 0.08) 2%, transparent 15%),
+                        radial-gradient(circle at 75% 75%, rgba(251, 191, 36, 0.08) 2%, transparent 15%);
+      background-size: 48px 48px;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-500 selection:text-slate-950">
+
+  <!-- Toast Notification (Replaces alert) -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-slate-900/95 border border-amber-500/50 text-white px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 backdrop-blur-md">
+      <div class="w-8 h-8 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+        <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+      </div>
+      <div>
+        <p id="toastTitle" class="font-semibold text-sm text-amber-300">Success</p>
+        <p id="toastMessage" class="text-xs text-slate-300">Action completed!</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Navigation Bar with Menu Icon -->
+  <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-xl border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-red-600 p-0.5 shadow-lg shadow-amber-500/20">
+          <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
+            <i data-lucide="id-card" class="w-5 h-5 text-amber-400"></i>
+          </div>
+        </div>
+        <div>
+          <span class="font-bold text-base sm:text-lg tracking-tight bg-gradient-to-r from-white via-amber-200 to-amber-400 bg-clip-text text-transparent">
+            Student ID Generator
+          </span>
+          <span class="block text-[10px] uppercase tracking-widest text-amber-400/90 font-semibold">
+            By Team Warriors • 11 Templates
+          </span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <a href="#generator-section" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm transition shadow-md shadow-amber-500/20">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          Create ID Card
+        </a>
+
+        <button id="menuBtn" aria-label="Open Menu" class="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-amber-400 transition flex items-center gap-2">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+          <span class="text-xs font-semibold hidden md:inline text-slate-200">Menu</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Slide-Over Menu Drawer ("See the Website Maker Name" & Project Info) -->
+  <div id="menuDrawerOverlay" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden opacity-0 transition-opacity duration-300">
+    <div id="menuDrawer" class="fixed right-0 top-0 h-full w-80 sm:w-96 bg-slate-900 border-l border-slate-800 p-6 flex flex-col justify-between transform translate-x-full transition-transform duration-300 shadow-2xl">
+      <div>
+        <div class="flex items-center justify-between pb-5 border-b border-slate-800">
+          <div class="flex items-center gap-2.5">
+            <i data-lucide="shield" class="w-6 h-6 text-amber-400"></i>
+            <h2 class="font-bold text-lg text-white">Project Menu</h2>
+          </div>
+          <button id="closeMenuBtn" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Website Maker Name Highlight Card -->
+        <div class="mt-6 p-5 rounded-2xl bg-gradient-to-br from-amber-500/15 via-slate-800/80 to-red-900/20 border border-amber-500/30">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 mb-2">
+            <i data-lucide="award" class="w-3.5 h-3.5"></i> Website Maker Name
+          </span>
+          <h3 class="text-2xl font-extrabold text-white tracking-wide font-royal">TEAM WARRIORS</h3>
+          <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+            Designed & Developed for our School Project: <strong class="text-amber-300">Student ID Card Generator (11 Multi-Style 9:16 Edition)</strong>.
+          </p>
+        </div>
+
+        <!-- Quick Navigation Links -->
+        <div class="mt-6 space-y-2">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 px-1">Quick Controls</p>
+          <button onclick="scrollToGenerator(); closeMenu();" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-slate-800/70 hover:bg-slate-800 text-left text-sm font-medium text-slate-200 transition">
+            <i data-lucide="plus-circle" class="w-4 h-4 text-amber-400"></i>
+            Create Your Own ID Card
+          </button>
+          <button onclick="loadDemoData(); closeMenu();" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-slate-800/70 hover:bg-slate-800 text-left text-sm font-medium text-slate-200 transition">
+            <i data-lucide="wand-2" class="w-4 h-4 text-emerald-400"></i>
+            Load Sample Card (Rahul Rajput)
+          </button>
+          <button onclick="clearAllFields(); closeMenu();" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-slate-800/70 hover:bg-slate-800 text-left text-sm font-medium text-slate-200 transition">
+            <i data-lucide="rotate-ccw" class="w-4 h-4 text-rose-400"></i>
+            Reset / Clear Form Fields
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-slate-800 text-center">
+        <p class="text-xs text-slate-400">11 Designer Templates • 9:16 Frame • HD PNG Export</p>
+        <p class="text-xs font-bold text-amber-400 mt-1">© 2026 Team Warriors</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- WELCOME HERO BANNER -->
+  <section class="relative overflow-hidden border-b border-slate-800/80 bg-gradient-to-b from-slate-900 via-[#0b1120] to-[#090d16]">
+    <div class="absolute -top-24 -left-24 w-80 h-80 bg-blue-600/20 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute top-12 right-0 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-24 left-1/2 -translate-x-1/2 w-96 h-64 bg-red-600/15 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 relative z-10 text-center">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs sm:text-sm font-semibold mb-4 animate-float">
+        <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
+        <span>Welcome to Our Official School Project</span>
+      </div>
+
+      <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white max-w-4xl mx-auto leading-tight">
+        Welcome to <span class="bg-gradient-to-r from-amber-300 via-amber-400 to-orange-500 bg-clip-text text-transparent">Student ID Card</span> Generator
+      </h1>
+
+      <p class="mt-3 text-sm sm:text-base text-slate-300 max-w-2xl mx-auto leading-relaxed">
+        Crafted by <span class="text-amber-400 font-bold underline decoration-amber-500/50 underline-offset-4">Team Warriors</span>. Choose from <strong>11 Designer Templates</strong> (Royal Gold, Cyber Neon, Kids Doodle, Luxury Black, Kawaii Pink, Esports Red & more) and save in HD!
+      </p>
+
+      <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+        <button onclick="scrollToGenerator()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-400 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-sm shadow-xl shadow-amber-500/25 transition transform hover:-translate-y-0.5 flex items-center gap-2">
+          <i data-lucide="wand-sparkles" class="w-4 h-4"></i>
+          Create Your Own ID Card
+        </button>
+
+        <button onclick="openMenu()" class="px-5 py-3 rounded-2xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold text-sm transition flex items-center gap-2">
+          <i data-lucide="users" class="w-4 h-4 text-amber-400"></i>
+          Team Warriors Info
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN WORKSPACE -->
+  <main id="generator-section" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+
+    <!-- ===================================================================== -->
+    <!-- PROMINENT 11-TEMPLATE GALLERY / STYLE SELECTOR                        -->
+    <!-- ===================================================================== -->
+    <section class="mb-8 bg-slate-900/90 border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-2xl">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0">
+            <i data-lucide="layout-grid" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="font-bold text-base sm:text-lg text-white">ID Card Template Gallery (11 Styles)</h2>
+            <p class="text-xs text-slate-400">Tap any template card below to switch your 9:16 ID card design instantly</p>
+          </div>
+        </div>
+        <span id="activeTemplateBadge" class="self-start sm:self-center text-xs font-bold px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/30">
+          Active: 1. Royal Navy & Crimson Gold
+        </span>
+      </div>
+
+      <!-- Horizontal / Responsive Grid of All 11 Templates -->
+      <div id="templateGalleryGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+        <!-- Populated cleanly via JS -->
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+      <!-- LEFT COLUMN: CUSTOMIZATION & ALL 11+ STUDENT INPUT FIELDS -->
+      <div class="lg:col-span-7 space-y-6">
+
+        <!-- Section 1: Frame, Ribbon & Custom Color Override Controls -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
+                <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h2 class="font-bold text-base sm:text-lg text-white">Frame, Ribbon & Custom Color Override</h2>
+                <p class="text-xs text-slate-400">Toggle decorations ON/OFF or customize colors</p>
+              </div>
+            </div>
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-amber-400 border border-slate-700">9:16 Frame</span>
+          </div>
+
+          <!-- Extra Ribbon & Frame Body ON/OFF Toggles -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+            <label class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800 cursor-pointer hover:border-amber-500/40 transition">
+              <div class="flex items-center gap-2.5">
+                <i data-lucide="frame" class="w-4 h-4 text-amber-400"></i>
+                <div>
+                  <span class="block text-sm font-semibold text-slate-100">Outer Frame Body</span>
+                  <span class="block text-[11px] text-slate-400">Border & corner accents</span>
+                </div>
+              </div>
+              <input type="checkbox" id="toggleOuterFrame" checked class="w-5 h-5 accent-amber-500 rounded cursor-pointer" onchange="renderActiveTemplate()" />
+            </label>
+
+            <label class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800 cursor-pointer hover:border-amber-500/40 transition">
+              <div class="flex items-center gap-2.5">
+                <i data-lucide="ribbon" class="w-4 h-4 text-amber-400"></i>
+                <div>
+                  <span class="block text-sm font-semibold text-slate-100">Extra Ribbon & Banner</span>
+                  <span class="block text-[11px] text-slate-400">Header divider & footer bar</span>
+                </div>
+              </div>
+              <input type="checkbox" id="toggleExtraRibbon" checked class="w-5 h-5 accent-amber-500 rounded cursor-pointer" onchange="renderActiveTemplate()" />
+            </label>
+          </div>
+
+          <!-- Custom Color Override Controls -->
+          <div class="pt-3 border-t border-slate-800/80">
+            <div class="flex items-center justify-between mb-2.5">
+              <label class="flex items-center gap-2 text-xs font-semibold text-slate-300 cursor-pointer">
+                <input type="checkbox" id="toggleCustomColorOverride" class="w-4 h-4 accent-amber-500 rounded cursor-pointer" onchange="renderActiveTemplate()" />
+                <span>Enable Custom Color Override (Customize any template's colors)</span>
+              </label>
+              <button type="button" onclick="resetColorOverride()" class="text-[11px] text-amber-400 hover:underline">Reset Default</button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5">
+              <div class="flex items-center justify-between bg-slate-950 px-3 py-2 rounded-xl border border-slate-800">
+                <span class="text-xs text-slate-300">Primary</span>
+                <input type="color" id="customPrimaryColor" value="#0b2466" oninput="enableOverrideAndRender()" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0" />
+              </div>
+              <div class="flex items-center justify-between bg-slate-950 px-3 py-2 rounded-xl border border-slate-800">
+                <span class="text-xs text-slate-300">Secondary</span>
+                <input type="color" id="customSecondaryColor" value="#990f1d" oninput="enableOverrideAndRender()" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0" />
+              </div>
+              <div class="flex items-center justify-between bg-slate-950 px-3 py-2 rounded-xl border border-slate-800">
+                <span class="text-xs text-slate-300">Accent</span>
+                <input type="color" id="customAccentColor" value="#fbbf24" oninput="enableOverrideAndRender()" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: School Details, Logo & Principal Signature -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl">
+          <div class="flex items-center gap-2.5 mb-5">
+            <div class="w-9 h-9 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center">
+              <i data-lucide="school" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="font-bold text-base sm:text-lg text-white">School & Authority Details</h2>
+              <p class="text-xs text-slate-400">School Name, Address with Pincode, UDISE, Session, Batch Logo & Principal Sign</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">9. School Name</label>
+              <input type="text" id="inputSchoolName" value="MACKENZIE MIDDLE SCHOOL" placeholder="Enter School Name" oninput="renderActiveTemplate()" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-500 focus:outline-none text-sm text-white" />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">11. School Address & Pincode</label>
+              <input type="text" id="inputSchoolAddress" value="GAIGHAT, PATNA-800007" placeholder="e.g. GAIGHAT, PATNA-800007" oninput="renderActiveTemplate()" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-500 focus:outline-none text-sm text-white" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">UDISE Code</label>
+              <input type="text" id="inputUdise" value="10280104502" placeholder="e.g. 10280104502" oninput="renderActiveTemplate()" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-500 focus:outline-none text-sm text-white" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">Session</label>
+              <input type="text" id="inputSession" value="2026-27" placeholder="e.g. 2026-27" oninput="renderActiveTemplate()" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-500 focus:outline-none text-sm text-white" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">School (Batch) Logo (PNG)</label>
+              <label class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-950 border border-dashed border-slate-600 hover:border-amber-400 cursor-pointer text-xs text-slate-300 transition">
+                <i data-lucide="upload" class="w-4 h-4 text-amber-400"></i>
+                <span id="logoFileName">Upload School Logo</span>
+                <input type="file" accept="image/*" onchange="handleImageUpload(event, 'logo')" class="hidden" />
+              </label>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">Principal Signature (Type or Upload)</label>
+              <div class="flex gap-2">
+                <input type="text" id="inputPrincipalName" value="Preety" placeholder="Type Sign" oninput="renderActiveTemplate()" class="w-1/2 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-500 focus:outline-none text-sm text-white" />
+                <label class="w-1/2 flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl bg-slate-950 border border-dashed border-slate-600 hover:border-amber-400 cursor-pointer text-xs text-slate-300 transition">
+                  <i data-lucide="pen-tool" class="w-3.5 h-3.5 text-amber-400"></i>
+                  <span>Sign Photo</span>
+                  <input type="file" accept="image/*" onchange="handleImageUpload(event, 'signature')" class="hidden" />
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Student Personal Information -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl">
+          <div class="flex items-center justify-between mb-5">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+                <i data-lucide="user-check" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h2 class="font-bold text-base sm:text-lg text-white">Student Information</h2>
+                <p class="text-xs text-slate-400">All fields sync live across every template</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Student Picture Upload -->
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-amber-300 mb-1.5">Student Picture (Passport Size Photo)</label>
+              <div class="flex items-center gap-4 p-3 rounded-2xl bg-slate-950 border border-slate-800">
+                <div id="formPhotoThumb" class="w-14 h-16 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center overflow-hidden shrink-0">
+                  <i data-lucide="user" class="w-6 h-6 text-slate-500"></i>
+                </div>
+                <div class="flex-1">
+                  <label class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs cursor-pointer transition">
+                    <i data-lucide="camera" class="w-4 h-4"></i>
+                    Choose Student Photo
+                    <input type="file" accept="image/*" onchange="handleImageUpload(event, 'studentPhoto')" class="hidden" />
+                  </label>
+                  <p class="text-[11px] text-slate-400 mt-1">Automatically adapts to the active template's photo frame.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- 1. Student Name -->
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-amber-300 mb-1.5">1. Student Name (Highlighted on Card) *</label>
+              <input type="text" id="inputStudentName" value="RAHUL RAJPUT" placeholder="Enter Student Full Name" oninput="renderActiveTemplate()" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-amber-500/50 focus:border-amber-400 focus:outline-none text-sm font-bold text-white uppercase" />
+            </div>
+
+            <!-- 2. Mother Name -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">2. Mother Name</label>
+              <input type="text" id="inputMotherName" value="SUNITA DEVI" placeholder="Enter Mother Name" oninput="renderActiveTemplate()" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-500 focus:outline-none text-sm text-white" />
+            </div>
+
+            <!-- 3. Father Name -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">3. Father Name</label>
+              <input type="text" id="inputFatherName" value="RAJESH RAJPUT" placeholder="Enter Father Name" oninput="renderActiveTemplate()" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-500 focus:outline-none text-sm text-white" />
+            </div>
+
+            <!-- 4. Class -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">4. Class</label>
+              <input type="text" id="inputClass" value="VIII" placeholder="e.g. VIII or 8th" oninput="renderActiveTemplate()" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-500 focus:outline-none text-sm text-white" />
+            </div>
+
+            <!-- 8. Section -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">8. Section</label>
+              <input type="text" id="inputSection" value="A" placeholder="e.g. A" oninput="renderActiveTemplate()" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-500 focus:outline-none text-sm text-white" />
+            </div>
+
+            <!-- 5. Roll No -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">5. Roll No</label>
+              <input type="text" id="inputRollNo" value="14" placeholder="e.g. 14" oninput="renderActiveTemplate()" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-500 focus:outline-none text-sm text-white" />
+            </div>
+
+            <!-- 7. D.O.B. -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">7. D.O.B. (Date of Birth)</label>
+              <input type="text" id="inputDob" value="15/08/2012" placeholder="DD/MM/YYYY" oninput="renderActiveTemplate()" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-500 focus:outline-none text-sm text-white" />
+            </div>
+
+            <!-- 6. Address -->
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">6. Student Address</label>
+              <input type="text" id="inputAddress" value="GAIGHAT, PATNA" placeholder="Village / Mohalla / City" oninput="renderActiveTemplate()" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-500 focus:outline-none text-sm text-white" />
+            </div>
+
+            <!-- 10. Mobile No -->
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">10. Mobile No</label>
+              <input type="tel" id="inputMobile" value="9876543210" placeholder="10-digit Mobile Number" oninput="renderActiveTemplate()" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-500 focus:outline-none text-sm text-white" />
+            </div>
+          </div>
+
+          <!-- Create & Clear Buttons -->
+          <div class="mt-6 pt-5 border-t border-slate-800 flex flex-wrap gap-3">
+            <button type="button" onclick="handleCreateClick()" class="flex-1 min-w-[200px] py-3.5 px-6 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2">
+              <i data-lucide="check-circle" class="w-5 h-5"></i>
+              Create / Update ID Card
+            </button>
+            <button type="button" onclick="clearAllFields()" class="py-3.5 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-sm transition flex items-center justify-center gap-1.5">
+              <i data-lucide="eraser" class="w-4 h-4"></i>
+              Clear
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: STICKY 9:16 LIVE ID CARD PREVIEW & DOWNLOAD/SHARE -->
+      <div class="lg:col-span-5 lg:sticky lg:top-20 flex flex-col items-center">
+        <div class="w-full max-w-[410px] bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-5 shadow-2xl">
+          <div class="flex items-center justify-between mb-3 px-1">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+              Live Preview (9:16)
+            </span>
+            <span class="text-[11px] text-slate-400">HD Print Ready</span>
+          </div>
+
+          <!-- DYNAMIC 9:16 ID CARD CANVAS -->
+          <div class="flex justify-center">
+            <div id="idCardCanvas" class="id-card-aspect flex flex-col justify-between relative">
+              <!-- Active Template HTML renders dynamically here -->
+            </div>
+          </div>
+
+          <!-- DOWNLOAD & SHARE ACTION BUTTONS -->
+          <div class="mt-5 space-y-2.5">
+            <button type="button" onclick="downloadIdCard()" id="downloadBtn" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-2">
+              <i data-lucide="download" class="w-5 h-5"></i>
+              Save to Photos / Save as Image (PNG)
+            </button>
+
+            <button type="button" onclick="shareIdCard()" class="w-full py-3 px-5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 font-bold text-sm transition flex items-center justify-center gap-2">
+              <i data-lucide="share-2" class="w-4 h-4"></i>
+              Share ID Card
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-slate-800/80 bg-slate-950 py-6 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+      <div class="flex items-center gap-2">
+        <i data-lucide="shield-check" class="w-5 h-5 text-amber-400"></i>
+        <span class="text-sm font-bold text-white">Student ID Card Generator</span>
+      </div>
+      <p class="text-xs text-slate-400">
+        Designed & Created by <span class="text-amber-400 font-bold">Team Warriors</span> • 11-Template 9:16 Edition
+      </p>
+    </div>
+  </footer>
+
+  <!-- JAVASCRIPT ENGINE FOR ALL 11 TEMPLATES -->
+  <script>
+    // Global State
+    let activeTemplateId = 'royal-crimson';
+    let uploadedImages = {
+      studentPhoto: '',
+      logo: '',
+      signature: ''
+    };
+
+    // Catalog of all 11 Templates matching the user's reference images
+    const TEMPLATES = [
+      {
+        id: 'royal-crimson',
+        num: 1,
+        name: 'Royal Navy & Crimson',
+        tag: 'Classic Gold',
+        previewBg: 'linear-gradient(180deg, #0b2466 0%, #990f1d 100%)',
+        accent: '#fbbf24'
+      },
+      {
+        id: 'cyber-neon',
+        num: 2,
+        name: 'Cyber Neon Dark',
+        tag: 'Tech Lime',
+        previewBg: 'linear-gradient(180deg, #1f2226 0%, #111315 100%)',
+        accent: '#a3e635'
+      },
+      {
+        id: 'kids-doodle',
+        num: 3,
+        name: 'Kids Sky Doodle',
+        tag: 'Playful',
+        previewBg: 'linear-gradient(180deg, #d0ebff 0%, #bae6fd 100%)',
+        accent: '#facc15'
+      },
+      {
+        id: 'obsidian-gold',
+        num: 4,
+        name: 'Obsidian Luxury Gold',
+        tag: 'VIP Black',
+        previewBg: 'linear-gradient(180deg, #121212 0%, #09090b 100%)',
+        accent: '#e5c158'
+      },
+      {
+        id: 'cream-teal',
+        num: 5,
+        name: 'Cream Minimalist Teal',
+        tag: 'Clean',
+        previewBg: 'linear-gradient(180deg, #fdf3e7 0%, #f5ebe0 100%)',
+        accent: '#0f766e'
+      },
+      {
+        id: 'kawaii-pink',
+        num: 6,
+        name: 'Pastel Pink Kawaii',
+        tag: 'Cute Check',
+        previewBg: 'linear-gradient(180deg, #fbcfe8 0%, #fff1f2 100%)',
+        accent: '#ec4899'
+      },
+      {
+        id: 'orange-geo',
+        num: 7,
+        name: 'Modern Orange Geo',
+        tag: 'Geometric',
+        previewBg: 'linear-gradient(180deg, #fff7ed 0%, #ffedd5 100%)',
+        accent: '#ea580c'
+      },
+      {
+        id: 'purple-ornate',
+        num: 8,
+        name: 'Royal Purple Ornate',
+        tag: 'Victorian',
+        previewBg: 'linear-gradient(180deg, #faf5ff 0%, #f3e8ff 100%)',
+        accent: '#581c87'
+      },
+      {
+        id: 'red-esports',
+        num: 9,
+        name: 'Red & Black Esports',
+        tag: 'Dynamic',
+        previewBg: 'linear-gradient(180deg, #18181b 30%, #dc2626 100%)',
+        accent: '#dc2626'
+      },
+      {
+        id: 'green-academic',
+        num: 10,
+        name: 'Classic Green Academic',
+        tag: 'Academic',
+        previewBg: 'linear-gradient(180deg, #15803d 25%, #ffffff 25%)',
+        accent: '#15803d'
+      },
+      {
+        id: 'sapphire-damask',
+        num: 11,
+        name: 'Sapphire Damask Poster',
+        tag: 'Baroque 3D',
+        previewBg: 'linear-gradient(180deg, #062863 0%, #031538 100%)',
+        accent: '#f59e0b'
+      }
+    ];
+
+    // Toast Helper
+    function showToast(title, message) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastTitle').textContent = title;
+      document.getElementById('toastMessage').textContent = message;
+      box.classList.remove('translate-y-24', 'opacity-0');
+      box.classList.add('translate-y-0', 'opacity-100');
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => {
+        box.classList.remove('translate-y-0', 'opacity-100');
+        box.classList.add('translate-y-24', 'opacity-0');
+      }, 3000);
+    }
+
+    function scrollToGenerator() {
+      document.getElementById('generator-section').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Menu Drawer Controls
+    const menuBtn = document.getElementById('menuBtn');
+    const closeMenuBtn = document.getElementById('closeMenuBtn');
+    const menuDrawerOverlay = document.getElementById('menuDrawerOverlay');
+    const menuDrawer = document.getElementById('menuDrawer');
+
+    function openMenu() {
+      menuDrawerOverlay.classList.remove('hidden');
+      setTimeout(() => {
+        menuDrawerOverlay.classList.remove('opacity-0');
+        menuDrawer.classList.remove('translate-x-full');
+      }, 10);
+    }
+
+    function closeMenu() {
+      menuDrawerOverlay.classList.add('opacity-0');
+      menuDrawer.classList.add('translate-x-full');
+      setTimeout(() => menuDrawerOverlay.classList.add('hidden'), 300);
+    }
+
+    menuBtn.addEventListener('click', openMenu);
+    closeMenuBtn.addEventListener('click', closeMenu);
+    menuDrawerOverlay.addEventListener('click', (e) => {
+      if (e.target === menuDrawerOverlay) closeMenu();
+    });
+
+    // Build the 11-Template Gallery Thumbnails
+    function buildTemplateGallery() {
+      const grid = document.getElementById('templateGalleryGrid');
+      grid.innerHTML = TEMPLATES.map(t => {
+        const isActive = t.id === activeTemplateId;
+        return `
+          <button type="button" onclick="selectTemplate('${t.id}')"
+            class="group text-left p-2.5 rounded-2xl border transition-all flex flex-col justify-between ${
+              isActive
+                ? 'bg-slate-800/95 border-amber-400 ring-2 ring-amber-400/50 shadow-lg shadow-amber-500/10'
+                : 'bg-slate-950/80 border-slate-800 hover:border-slate-600'
+            }">
+            <div class="w-full h-14 rounded-xl mb-2 relative overflow-hidden border border-white/10 flex items-center justify-center" style="background: ${t.previewBg};">
+              <div class="w-6 h-8 rounded-sm border-2 opacity-90" style="border-color: ${t.accent};"></div>
+              <span class="absolute top-1 left-1.5 text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-black/60 text-white">#${t.num}</span>
+              ${isActive ? '<span class="absolute top-1 right-1.5 w-2 h-2 rounded-full bg-amber-400"></span>' : ''}
+            </div>
+            <div>
+              <p class="text-[11px] font-bold text-white leading-tight group-hover:text-amber-300 transition">${t.name}</p>
+              <span class="text-[9px] font-semibold uppercase tracking-wider text-slate-400">${t.tag}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectTemplate(id) {
+      activeTemplateId = id;
+      const found = TEMPLATES.find(t => t.id === id);
+      if (found) {
+        document.getElementById('activeTemplateBadge').textContent = `Active: ${found.num}. ${found.name}`;
+      }
+      buildTemplateGallery();
+      renderActiveTemplate();
+    }
+
+    function enableOverrideAndRender() {
+      document.getElementById('toggleCustomColorOverride').checked = true;
+      renderActiveTemplate();
+    }
+
+    function resetColorOverride() {
+      document.getElementById('toggleCustomColorOverride').checked = false;
+      renderActiveTemplate();
+      showToast('Colors Reset', 'Restored original template color palette.');
+    }
+
+    // Gather all current form data & flags
+    function getFormData() {
+      const val = (id, fb) => {
+        const el = document.getElementById(id);
+        return el && el.value.trim() !== '' ? el.value.trim() : fb;
+      };
+      return {
+        schoolName: val('inputSchoolName', 'MACKENZIE MIDDLE SCHOOL'),
+        schoolAddress: val('inputSchoolAddress', 'GAIGHAT, PATNA-800007'),
+        udise: document.getElementById('inputUdise').value.trim(),
+        session: document.getElementById('inputSession').value.trim(),
+        principalName: val('inputPrincipalName', 'Preety'),
+        studentName: val('inputStudentName', 'RAHUL RAJPUT'),
+        motherName: val('inputMotherName', 'SUNITA DEVI'),
+        fatherName: val('inputFatherName', 'RAJESH RAJPUT'),
+        studentClass: val('inputClass', 'VIII'),
+        section: val('inputSection', 'A'),
+        rollNo: val('inputRollNo', '14'),
+        dob: val('inputDob', '15/08/2012'),
+        address: val('inputAddress', 'GAIGHAT, PATNA'),
+        mobile: val('inputMobile', '9876543210'),
+        outerFrame: document.getElementById('toggleOuterFrame').checked,
+        extraRibbon: document.getElementById('toggleExtraRibbon').checked,
+        overrideColors: document.getElementById('toggleCustomColorOverride').checked,
+        primary: document.getElementById('customPrimaryColor').value,
+        secondary: document.getElementById('customSecondaryColor').value,
+        accent: document.getElementById('customAccentColor').value,
+        photo: uploadedImages.studentPhoto,
+        logo: uploadedImages.logo,
+        signature: uploadedImages.signature
+      };
+    }
+
+    // Helper for Principal Signature Block (Compact & clean across all templates)
+    function renderSignatureBadge(d, darkMode = false) {
+      const boxBg = darkMode ? 'bg-zinc-900/90 border-zinc-700 text-zinc-200' : 'bg-white/95 border-slate-300 text-slate-800';
+      const signHtml = d.signature
+        ? `<img src="${d.signature}" class="max-h-6 object-contain mx-auto" />`
+        : `<span class="font-signature text-lg leading-none ${darkMode ? 'text-amber-300' : 'text-slate-900'}">${d.principalName}</span>`;
+
+      return `
+        <div class="inline-block border ${boxBg} rounded px-2 py-0.5 text-center shadow-sm">
+          <div class="text-[6.5px] font-bold uppercase tracking-wider opacity-75 border-b border-current/20 pb-0.5">PRINCIPAL SIGN</div>
+          <div class="h-6 flex items-center justify-center pt-0.5">${signHtml}</div>
+        </div>
+      `;
+    }
+
+    // Helper for Meta Bar (UDISE + Session)
+    function renderMetaRow(d, textColorClass = 'text-amber-200/90') {
+      if (!d.udise && !d.session) return '';
+      return `
+        <div class="flex items-center justify-between text-[8px] font-bold tracking-wider ${textColorClass} px-2 mb-0.5">
+          <span>${d.udise ? 'UDISE: ' + d.udise : ''}</span>
+          <span>${d.session ? 'SESSION: ' + d.session : ''}</span>
+        </div>
+      `;
+    }
+
+    // Helper for School Logo if uploaded
+    function renderSchoolLogo(d, borderClass = 'border-amber-300') {
+      if (!d.logo) return '';
+      return `<img src="${d.logo}" class="w-9 h-9 object-contain rounded-full mx-auto mb-0.5 bg-white/90 p-0.5 border ${borderClass} shadow" />`;
+    }
+
+    // =========================================================================
+    // MASTER TEMPLATE RENDERER (ALL 11 DESIGNS)
+    // =========================================================================
+    function renderActiveTemplate() {
+      const d = getFormData();
+      const canvas = document.getElementById('idCardCanvas');
+      canvas.style = '';
+      canvas.className = 'id-card-aspect flex flex-col justify-between relative overflow-hidden';
+
+      switch (activeTemplateId) {
+
+        // ---------------------------------------------------------------------
+        // 1. ROYAL NAVY & CRIMSON GOLD (Original Classic Reference)
+        // ---------------------------------------------------------------------
+        case 'royal-crimson': {
+          const bgStyle = d.overrideColors
+            ? `background: linear-gradient(180deg, ${d.primary} 0%, ${d.secondary} 100%);`
+            : `background: linear-gradient(180deg, #0b2466 0%, #3b185f 48%, #990f1d 100%);`;
+          const accent = d.overrideColors ? d.accent : '#fbbf24';
+          canvas.style = bgStyle;
+
+          canvas.innerHTML = `
+            ${d.outerFrame ? `
+              <div class="absolute inset-1.5 border-2 pointer-events-none z-20" style="border-color: ${accent};">
+                <div class="absolute inset-0.5 border border-amber-200/40"></div>
+                <svg class="w-11 h-11 absolute -top-1 -left-1" style="color:${accent}" viewBox="0 0 64 64" fill="currentColor"><path d="M4 4h28c-8 4-12 10-12 18 0 6 4 10 8 10-6 2-12-2-14-8-2 8-2 16-2 24H4V4zm8 8v12c2-6 6-10 12-12H12z"/></svg>
+                <svg class="w-11 h-11 absolute -top-1 -right-1 transform scale-x-[-1]" style="color:${accent}" viewBox="0 0 64 64" fill="currentColor"><path d="M4 4h28c-8 4-12 10-12 18 0 6 4 10 8 10-6 2-12-2-14-8-2 8-2 16-2 24H4V4zm8 8v12c2-6 6-10 12-12H12z"/></svg>
+              </div>` : ''}
+
+            <div class="relative z-10 pt-4 px-4 text-center">
+              ${renderMetaRow(d, 'text-amber-200/90')}
+              ${renderSchoolLogo(d)}
+              <h1 class="font-royal font-extrabold text-[19px] leading-tight tracking-wide uppercase gold-text px-2">${d.schoolName}</h1>
+              ${d.extraRibbon ? `
+                <div class="mt-1.5 flex items-center justify-center gap-2 px-4">
+                  <div class="h-[1.5px] flex-1 bg-gradient-to-r from-transparent via-amber-300 to-amber-400"></div>
+                  <span class="text-amber-300 text-xs">✦</span>
+                  <div class="h-[1.5px] flex-1 bg-gradient-to-l from-transparent via-amber-300 to-amber-400"></div>
+                </div>` : ''}
+            </div>
+
+            <div class="relative z-10 px-4 py-1 grid grid-cols-12 gap-3 items-center my-auto">
+              <div class="col-span-5">
+                <div class="w-full aspect-[3/4] ornate-photo-border p-1.5 rounded-sm shadow-xl">
+                  <div class="w-full h-full bg-slate-200 border border-amber-900/60 overflow-hidden relative flex flex-col justify-between">
+                    ${d.photo
+                      ? `<img src="${d.photo}" class="w-full h-full object-cover" />`
+                      : `<div class="w-full h-full flex flex-col items-center justify-center bg-slate-100 text-slate-500"><i data-lucide="user" class="w-9 h-9"></i></div>`}
+                    <div class="absolute bottom-0 inset-x-0 bg-gradient-to-r from-amber-800 via-amber-600 to-amber-800 text-amber-100 text-[8px] font-royal font-bold tracking-widest text-center py-0.5">PHOTO</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-span-7 text-left space-y-1 text-white">
+                <div class="pb-1 border-b border-amber-300/30">
+                  <p class="text-[9px] text-amber-200">Student Name:</p>
+                  <p class="text-[14px] font-extrabold text-amber-300 uppercase leading-tight">${d.studentName}</p>
+                </div>
+                <p class="text-[10.5px]"><span class="text-amber-200 font-semibold">Mother Name:</span> ${d.motherName}</p>
+                <p class="text-[10.5px]"><span class="text-amber-200 font-semibold">Father Name:</span> ${d.fatherName}</p>
+                <p class="text-[10.5px]"><span class="text-amber-200 font-semibold">Class:</span> ${d.studentClass} &nbsp;|&nbsp; <span class="text-amber-200 font-semibold">Sec:</span> ${d.section}</p>
+                <p class="text-[10.5px]"><span class="text-amber-200 font-semibold">Roll No:</span> ${d.rollNo}</p>
+                <p class="text-[10.5px]"><span class="text-amber-200 font-semibold">Address:</span> ${d.address}</p>
+                <p class="text-[10.5px]"><span class="text-amber-200 font-semibold">D.O.B.:</span> ${d.dob}</p>
+              </div>
+            </div>
+
+            <div class="relative z-10 px-4 pb-2 grid grid-cols-12 gap-2 items-end">
+              <div class="col-span-5">${renderSignatureBadge(d, false)}</div>
+              <div class="col-span-7 pb-1">
+                <p class="text-[10.5px] font-bold text-white"><span class="text-amber-200">Mobile No:</span> ${d.mobile}</p>
+              </div>
+            </div>
+
+            ${d.extraRibbon ? `
+              <div class="relative z-20 gold-banner py-2 px-3 border-t-2 border-amber-200 text-center">
+                <p class="font-royal font-extrabold text-[12px] tracking-wider text-red-950 uppercase">${d.schoolAddress}</p>
+              </div>` : `<div class="pb-3 text-center text-[11px] font-bold text-amber-200">${d.schoolAddress}</div>`}
+          `;
+          break;
+        }
+
+        // ---------------------------------------------------------------------
+        // 2. CYBER NEON DARK (IMG_9943 - Carbon Dark + Neon Lime Green Tech)
+        // ---------------------------------------------------------------------
+        case 'cyber-neon': {
+          const neon = d.overrideColors ? d.accent : '#a3e635';
+          const bg = d.overrideColors ? d.primary : '#1f2226';
+          canvas.className += ' bg-cyber-carbon text-white';
+          canvas.style = `background-color: ${bg};`;
+
+          canvas.innerHTML = `
+            <!-- Top Neon Tech Bar -->
+            ${d.extraRibbon ? `<div class="h-2 w-full" style="background:${neon};"></div>` : ''}
+            ${d.outerFrame ? `<div class="absolute inset-1.5 border pointer-events-none z-20" style="border-color:${neon}55;"></div>` : ''}
+
+            <div class="relative z-10 pt-3 px-4 text-center bg-black/30 pb-2.5 border-b" style="border-color:${neon}66;">
+              ${renderMetaRow(d, 'text-lime-300/80')}
+              ${renderSchoolLogo(d, 'border-lime-400')}
+              <h1 class="font-esports font-bold text-[23px] leading-none tracking-wide uppercase" style="color:${neon};">${d.schoolName}</h1>
+              ${d.extraRibbon ? `
+                <div class="mt-1.5 inline-block px-3 py-0.5 text-[10px] font-esports tracking-widest uppercase bg-zinc-800 text-zinc-300 border-x-2" style="border-color:${neon};">
+                  STUDENT INFORMATION
+                </div>` : ''}
+            </div>
+
+            <div class="relative z-10 px-4 py-2 grid grid-cols-12 gap-3 items-center my-auto">
+              <!-- Cyber Bracket Photo Frame -->
+              <div class="col-span-5">
+                <div class="p-1.5 border-2 relative bg-zinc-900" style="border-color:${neon};">
+                  <div class="w-full aspect-[3/4] bg-zinc-700 overflow-hidden relative flex items-center justify-center">
+                    ${d.photo
+                      ? `<img src="${d.photo}" class="w-full h-full object-cover" />`
+                      : `<i data-lucide="user" class="w-12 h-12 text-zinc-400"></i>`}
+                  </div>
+                  <div class="text-center font-esports text-[10px] tracking-widest pt-1 font-bold" style="color:${neon};">PHOTO</div>
+                </div>
+              </div>
+
+              <!-- Neon Line Icons + Fields -->
+              <div class="col-span-7 space-y-1 text-left">
+                <div class="flex items-start gap-1.5">
+                  <i data-lucide="user" class="w-3.5 h-3.5 mt-0.5 shrink-0" style="color:${neon};"></i>
+                  <div>
+                    <p class="text-[8.5px] font-bold leading-none" style="color:${neon};">Student Name</p>
+                    <p class="text-[13px] font-esports font-bold tracking-wide text-white uppercase leading-tight">${d.studentName}</p>
+                  </div>
+                </div>
+
+                ${[
+                  ['heart', 'Mother', d.motherName],
+                  ['user-check', 'Father', d.fatherName],
+                  ['book-open', 'Class', `${d.studentClass} (${d.section})`],
+                  ['hash', 'Roll No', d.rollNo],
+                  ['calendar', 'DOB', d.dob],
+                  ['map-pin', 'Address', d.address],
+                  ['phone', 'Mobile', d.mobile]
+                ].map(([icon, lbl, val]) => `
+                  <div class="flex items-center gap-1.5">
+                    <i data-lucide="${icon}" class="w-3 h-3 shrink-0" style="color:${neon};"></i>
+                    <p class="text-[10px] leading-tight text-zinc-200 truncate">
+                      <span class="font-bold" style="color:${neon};">${lbl}:</span> <span class="font-semibold text-white">${val}</span>
+                    </p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="relative z-10 px-4 pb-1.5 flex items-center justify-between">
+              ${renderSignatureBadge(d, true)}
+              <span class="text-[8px] font-mono uppercase tracking-widest opacity-60" style="color:${neon};">ID // VERIFIED</span>
+            </div>
+
+            ${d.extraRibbon ? `
+              <div class="relative z-20 py-2 px-3 text-center font-esports font-bold text-[13px] tracking-wider text-zinc-950 uppercase" style="background:${neon};">
+                ${d.schoolAddress}
+              </div>` : `<div class="pb-2 text-center text-xs font-bold" style="color:${neon};">${d.schoolAddress}</div>`}
+          `;
+          break;
+        }
+
+        // ---------------------------------------------------------------------
+        // 3. KIDS SKY DOODLE (IMG_9942 - Sky Blue + Yellow Bubble + Doodles)
+        // ---------------------------------------------------------------------
+        case 'kids-doodle': {
+          const skyBg = d.overrideColors ? d.primary : '#d0ebff';
+          const yellow = d.overrideColors ? d.accent : '#facc15';
+          const blueText = d.overrideColors ? d.secondary : '#035397';
+          canvas.style = `background-color: ${skyBg}; color: #0f172a;`;
+
+          canvas.innerHTML = `
+            ${d.outerFrame ? `<div class="absolute inset-1.5 border-2 border-dashed rounded-2xl pointer-events-none z-20" style="border-color:${yellow};"></div>` : ''}
+
+            <!-- Playful SVG Doodles -->
+            <svg class="w-8 h-8 text-sky-400/60 absolute top-16 left-3 pointer-events-none" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+            <svg class="w-7 h-7 text-amber-400/80 absolute top-20 right-4 pointer-events-none" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15 9 22 9 16 14 18 21 12 17 6 21 8 14 2 9 9 9"/></svg>
+
+            <div class="relative z-10 pt-4 px-3 text-center">
+              ${renderMetaRow(d, 'text-sky-800')}
+              ${renderSchoolLogo(d, 'border-yellow-400')}
+              <h1 class="font-kawaii font-bold text-[20px] leading-tight uppercase kids-header-stroke px-1">${d.schoolName}</h1>
+
+              ${d.extraRibbon ? `
+                <div class="mt-1.5 inline-block px-4 py-1 rounded-full border-2 shadow-sm font-kawaii font-bold text-[10px] tracking-wider uppercase"
+                     style="background:${blueText}; color:${yellow}; border-color:${yellow};">
+                  ★ STUDENT INFORMATION ★
+                </div>` : ''}
+            </div>
+
+            <div class="relative z-10 px-4 py-1 grid grid-cols-12 gap-3 items-center my-auto">
+              <div class="col-span-5 text-center">
+                <span class="font-kawaii font-bold text-[11px] uppercase tracking-wider block mb-0.5" style="color:${blueText};">PHOTO</span>
+                <div class="w-full aspect-[3/4] rounded-2xl p-1.5 border-2 border-dashed bg-white shadow-md" style="border-color:${yellow};">
+                  <div class="w-full h-full rounded-xl bg-sky-400 overflow-hidden flex items-center justify-center">
+                    ${d.photo
+                      ? `<img src="${d.photo}" class="w-full h-full object-cover" />`
+                      : `<i data-lucide="smile" class="w-10 h-10 text-yellow-200"></i>`}
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-span-7 text-left space-y-1 font-kawaii">
+                <div>
+                  <p class="text-[9.5px] font-bold" style="color:${blueText};">Student Name :</p>
+                  <p class="text-[13.5px] font-bold text-slate-900 uppercase leading-tight">${d.studentName}</p>
+                </div>
+                <p class="text-[10.5px] font-semibold text-slate-800"><span style="color:${blueText};">Mother :</span> ${d.motherName} 🌸</p>
+                <p class="text-[10.5px] font-semibold text-slate-800"><span style="color:${blueText};">Father :</span> ${d.fatherName} ⭐</p>
+                <p class="text-[10.5px] font-semibold text-slate-800"><span style="color:${blueText};">Class :</span> ${d.studentClass} 📘</p>
+                <p class="text-[10.5px] font-semibold text-slate-800"><span style="color:${blueText};">Roll :</span> ${d.rollNo} 🏅</p>
+                <p class="text-[10.5px] font-semibold text-slate-800"><span style="color:${blueText};">Section :</span> ${d.section} 📅</p>
+                <p class="text-[10.5px] font-semibold text-slate-800"><span style="color:${blueText};">DOB :</span> ${d.dob}</p>
+                <p class="text-[10.5px] font-semibold text-slate-800"><span style="color:${blueText};">Address :</span> ${d.address} 📍</p>
+                <p class="text-[10.5px] font-semibold text-slate-800"><span style="color:${blueText};">Mobile :</span> ${d.mobile} 📞</p>
+              </div>
+            </div>
+
+            <div class="relative z-10 px-4 pb-1 flex items-center justify-between">
+              ${renderSignatureBadge(d, false)}
+              <span class="text-lg">🚌 ✏️</span>
+            </div>
+
+            ${d.extraRibbon ? `
+              <div class="relative z-20 mx-2.5 mb-2.5 py-2 px-3 rounded-2xl text-center font-kawaii font-bold text-[12px] shadow"
+                   style="background:${yellow}; color:${blueText};">
+                ${d.schoolAddress}
+              </div>` : `<div class="pb-2 text-center font-kawaii font-bold text-xs" style="color:${blueText};">${d.schoolAddress}</div>`}
+          `;
+          break;
+        }
+
+        // ---------------------------------------------------------------------
+        // 4. OBSIDIAN LUXURY GOLD (IMG_9940 - Deep Matte Black + Champagne Gold)
+        // ---------------------------------------------------------------------
+        case 'obsidian-gold': {
+          const bg = d.overrideColors ? d.primary : '#111111';
+          const gold = d.overrideColors ? d.accent : '#e5c158';
+          canvas.className += ' bg-damask-overlay';
+          canvas.style = `background-color: ${bg}; color: ${gold};`;
+
+          canvas.innerHTML = `
+            ${d.outerFrame ? `
+              <div class="absolute inset-2 border pointer-events-none z-20" style="border-color:${gold}88;">
+                <div class="absolute inset-1 border" style="border-color:${gold}44;"></div>
+              </div>` : ''}
+
+            <div class="relative z-10 pt-5 px-5 text-center">
+              ${renderMetaRow(d, 'opacity-75')}
+              ${renderSchoolLogo(d, 'border-amber-400')}
+              <h1 class="font-royal font-bold text-[20px] leading-tight tracking-widest uppercase" style="color:${gold};">${d.schoolName}</h1>
+              ${d.extraRibbon ? `
+                <div class="my-1.5 flex items-center justify-center gap-2 px-6">
+                  <div class="h-[1px] flex-1" style="background:${gold}66;"></div>
+                  <span class="text-[10px]">❖</span>
+                  <div class="h-[1px] flex-1" style="background:${gold}66;"></div>
+                </div>
+                <p class="text-[9.5px] font-royal tracking-[0.25em] uppercase opacity-90">STUDENT INFORMATION</p>` : ''}
+            </div>
+
+            <div class="relative z-10 px-5 py-1 grid grid-cols-12 gap-3.5 items-center my-auto">
+              <div class="col-span-5">
+                <div class="w-full aspect-[3/4] border p-1 relative" style="border-color:${gold};">
+                  <div class="w-full h-full border flex items-center justify-center overflow-hidden bg-zinc-950" style="border-color:${gold}66;">
+                    ${d.photo
+                      ? `<img src="${d.photo}" class="w-full h-full object-cover" />`
+                      : `<span class="font-royal text-xs tracking-widest font-bold" style="color:${gold};">PHOTO</span>`}
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-span-7 text-left space-y-1">
+                <div>
+                  <p class="text-[9px] opacity-80">Student Name</p>
+                  <p class="text-[13px] font-bold text-white uppercase tracking-wide">${d.studentName}</p>
+                </div>
+                <p class="text-[10px]"><span class="opacity-80">Mother:</span> <span class="text-white font-semibold">${d.motherName}</span></p>
+                <p class="text-[10px]"><span class="opacity-80">Father:</span> <span class="text-white font-semibold">${d.fatherName}</span></p>
+                <p class="text-[10px]"><span class="opacity-80">Class:</span> <span class="text-white font-semibold">${d.studentClass}</span> &nbsp; <span class="opacity-80">Sec:</span> <span class="text-white font-semibold">${d.section}</span></p>
+                <p class="text-[10px]"><span class="opacity-80">Roll:</span> <span class="text-white font-semibold">${d.rollNo}</span></p>
+                <p class="text-[10px]"><span class="opacity-80">DOB:</span> <span class="text-white font-semibold">${d.dob}</span></p>
+                <p class="text-[10px]"><span class="opacity-80">Address:</span> <span class="text-white font-semibold">${d.address}</span></p>
+                <p class="text-[10px]"><span class="opacity-80">Mobile:</span> <span class="text-white font-semibold">${d.mobile}</span></p>
+              </div>
+            </div>
+
+            <div class="relative z-10 px-5 pb-1 flex justify-between items-end">
+              ${renderSignatureBadge(d, true)}
+            </div>
+
+            <div class="relative z-20 pb-4 pt-1 px-4 text-center">
+              ${d.extraRibbon ? `<div class="h-[1px] w-3/4 mx-auto mb-1.5" style="background:${gold}66;"></div>` : ''}
+              <p class="font-royal font-bold text-[11.5px] tracking-widest uppercase" style="color:${gold};">${d.schoolAddress}</p>
+            </div>
+          `;
+          break;
+        }
+
+        // ---------------------------------------------------------------------
+        // 5. CREAM MINIMALIST TEAL (IMG_9939 - Warm Cream Paper + Deep Teal)
+        // ---------------------------------------------------------------------
+        case 'cream-teal': {
+          const cream = d.overrideColors ? d.primary : '#fdf3e7';
+          const teal = d.overrideColors ? d.accent : '#0f766e';
+          canvas.style = `background-color: ${cream}; color: #1e293b;`;
+
+          canvas.innerHTML = `
+            ${d.outerFrame ? `<div class="absolute inset-2 border rounded-xl pointer-events-none z-20" style="border-color:${teal}44;"></div>` : ''}
+
+            <div class="relative z-10 pt-5 px-4 text-center">
+              ${renderMetaRow(d, 'text-teal-800/80')}
+              ${renderSchoolLogo(d, 'border-teal-700')}
+              <h1 class="font-esports font-bold text-[22px] leading-tight tracking-wide uppercase" style="color:${teal};">${d.schoolName}</h1>
+              <p class="text-[10px] font-semibold tracking-[0.2em] uppercase mt-1 opacity-75" style="color:${teal};">STUDENT INFORMATION</p>
+              ${d.extraRibbon ? `<div class="h-[1.5px] w-2/3 mx-auto mt-2 rounded-full" style="background:${teal}55;"></div>` : ''}
+            </div>
+
+            <div class="relative z-10 px-4 py-1 grid grid-cols-12 gap-3 items-center my-auto">
+              <div class="col-span-5">
+                <div class="w-full aspect-[3/4] rounded-2xl border-2 p-1.5" style="border-color:${teal};">
+                  <div class="w-full h-full rounded-xl border flex flex-col items-center justify-center overflow-hidden" style="border-color:${teal}88;">
+                    ${d.photo
+                      ? `<img src="${d.photo}" class="w-full h-full object-cover" />`
+                      : `<span class="text-[10px] font-bold mb-1" style="color:${teal};">PHOTO</span>
+                         <i data-lucide="camera" class="w-9 h-9" style="color:${teal};"></i>`}
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-span-7 text-left space-y-1 text-[10.5px]">
+                <p class="font-bold"><span style="color:${teal};">Student Name :</span> <span class="text-slate-900 uppercase">${d.studentName}</span></p>
+                <p><span class="font-semibold" style="color:${teal};">Mother :</span> ${d.motherName}</p>
+                <p><span class="font-semibold" style="color:${teal};">Father :</span> ${d.fatherName}</p>
+                <p><span class="font-semibold" style="color:${teal};">Class :</span> ${d.studentClass}</p>
+                <p><span class="font-semibold" style="color:${teal};">Roll :</span> ${d.rollNo}</p>
+                <p><span class="font-semibold" style="color:${teal};">Section :</span> ${d.section}</p>
+                <p><span class="font-semibold" style="color:${teal};">DOB :</span> ${d.dob}</p>
+                <p><span class="font-semibold" style="color:${teal};">Address :</span> ${d.address}</p>
+                <p><span class="font-semibold" style="color:${teal};">Mobile :</span> ${d.mobile}</p>
+              </div>
+            </div>
+
+            <div class="relative z-10 px-4 pb-1.5 flex justify-between items-end">
+              ${renderSignatureBadge(d, false)}
+            </div>
+
+            ${d.extraRibbon ? `
+              <div class="relative z-20 py-2.5 px-3 text-center text-white font-bold text-[12px] tracking-wider uppercase" style="background:${teal};">
+                ${d.schoolAddress}
+              </div>` : `<div class="pb-3 text-center text-xs font-bold" style="color:${teal};">${d.schoolAddress}</div>`}
+          `;
+          break;
+        }
+
+        // ---------------------------------------------------------------------
+        // 6. PASTEL PINK KAWAII (IMG_9937 - Pink Gingham Check + Cute Icons)
+        // ---------------------------------------------------------------------
+        case 'kawaii-pink': {
+          const pink = d.overrideColors ? d.accent : '#db2777';
+          canvas.className += ' bg-gingham-pink p-2.5';
+
+          canvas.innerHTML = `
+            <div class="w-full h-full bg-[#fff9fb] rounded-3xl flex flex-col justify-between relative overflow-hidden ${d.outerFrame ? 'border-2 border-pink-300 shadow-inner' : ''}">
+              <div class="relative z-10 pt-4 px-3 text-center">
+                ${renderMetaRow(d, 'text-pink-500')}
+                ${renderSchoolLogo(d, 'border-pink-400')}
+                <h1 class="font-kawaii font-bold text-[20px] leading-tight uppercase" style="color:${pink};">${d.schoolName}</h1>
+                <p class="font-kawaii text-[10px] font-bold tracking-widest uppercase mt-0.5 text-pink-400">~ STUDENT INFORMATION ~</p>
+              </div>
+
+              <div class="relative z-10 px-3.5 py-1 grid grid-cols-12 gap-2.5 items-center my-auto font-kawaii">
+                <div class="col-span-5">
+                  <div class="w-full aspect-[3/4] rounded-2xl border-2 border-pink-300 bg-pink-50/70 p-1.5 shadow-sm">
+                    <div class="w-full h-full rounded-xl bg-white border border-dashed border-pink-300 flex items-center justify-center overflow-hidden">
+                      ${d.photo
+                        ? `<img src="${d.photo}" class="w-full h-full object-cover" />`
+                        : `<span class="text-xs font-bold text-pink-300">PHOTO</span>`}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-span-7 text-left space-y-1 text-[10.5px] text-slate-800">
+                  <div>
+                    <p class="text-[9px] font-bold" style="color:${pink};">👤 Student Name:</p>
+                    <p class="text-[13px] font-bold text-slate-900 uppercase leading-tight">${d.studentName}</p>
+                  </div>
+                  <p><span style="color:${pink};">🌸 Mother:</span> ${d.motherName}</p>
+                  <p><span style="color:${pink};">🌼 Father:</span> ${d.fatherName}</p>
+                  <p><span style="color:${pink};">📖 Class:</span> ${d.studentClass} &nbsp; <span style="color:${pink};">⭐ Sec:</span> ${d.section}</p>
+                  <p><span style="color:${pink};">🏷️ Roll:</span> ${d.rollNo}</p>
+                  <p><span style="color:${pink};">📅 DOB:</span> ${d.dob}</p>
+                  <p><span style="color:${pink};">📍 Address:</span> ${d.address}</p>
+                  <p><span style="color:${pink};">📞 Mobile:</span> ${d.mobile}</p>
+                </div>
+              </div>
+
+              <div class="relative z-10 px-4 pb-1 flex justify-between items-center">
+                ${renderSignatureBadge(d, false)}
+                <span class="text-sm">☁️ 💖 ✨</span>
+              </div>
+
+              ${d.extraRibbon ? `
+                <div class="relative z-20 mx-3 mb-2.5 py-2 px-3 rounded-full text-center text-white font-kawaii font-bold text-[11.5px] shadow" style="background:${pink};">
+                  ✿ ${d.schoolAddress} ✿
+                </div>` : `<div class="pb-2 text-center font-kawaii font-bold text-xs" style="color:${pink};">${d.schoolAddress}</div>`}
+            </div>
+          `;
+          break;
+        }
+
+        // ---------------------------------------------------------------------
+        // 7. MODERN ORANGE GEOMETRIC (IMG_9936 - White + Orange Dashed Frame)
+        // ---------------------------------------------------------------------
+        case 'orange-geo': {
+          const orange = d.overrideColors ? d.accent : '#ea580c';
+          const bg = d.overrideColors ? d.primary : '#ffffff';
+          canvas.style = `background-color: ${bg}; color: #1e293b;`;
+
+          canvas.innerHTML = `
+            <!-- Subtle Geometric Diagonal Shapes -->
+            <div class="absolute -top-10 -right-10 w-44 h-44 rounded-full opacity-10 pointer-events-none" style="background:${orange};"></div>
+            <div class="absolute bottom-12 -left-10 w-40 h-40 rotate-45 opacity-10 pointer-events-none" style="background:${orange};"></div>
+            ${d.outerFrame ? `<div class="absolute inset-2 border rounded-2xl pointer-events-none z-20" style="border-color:${orange}55;"></div>` : ''}
+
+            <div class="relative z-10 pt-5 px-4 text-center">
+              ${renderMetaRow(d, 'text-orange-700/80')}
+              ${renderSchoolLogo(d, 'border-orange-500')}
+              <h1 class="font-extrabold text-[20px] leading-tight tracking-tight uppercase" style="color:${orange};">${d.schoolName}</h1>
+              <p class="text-[10px] font-bold tracking-[0.22em] uppercase mt-1" style="color:${orange};">STUDENT INFORMATION</p>
+            </div>
+
+            <div class="relative z-10 px-4 py-1 grid grid-cols-12 gap-3 items-center my-auto">
+              <div class="col-span-5">
+                <div class="w-full aspect-[3/4] border-2 border-dashed p-1.5" style="border-color:${orange};">
+                  <div class="w-full h-full border flex flex-col justify-between overflow-hidden bg-orange-50/30" style="border-color:${orange};">
+                    <div class="flex-1 flex items-center justify-center overflow-hidden">
+                      ${d.photo
+                        ? `<img src="${d.photo}" class="w-full h-full object-cover" />`
+                        : `<i data-lucide="camera" class="w-9 h-9" style="color:${orange};"></i>`}
+                    </div>
+                    <div class="border-t py-0.5 text-center text-[8.5px] font-bold" style="border-color:${orange}; color:${orange};">PHOTO</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-span-7 text-left space-y-1 text-[10.5px]">
+                <div class="flex items-start gap-1.5">
+                  <i data-lucide="user" class="w-3.5 h-3.5 mt-0.5 shrink-0" style="color:${orange};"></i>
+                  <div>
+                    <p class="text-[9px] font-bold text-slate-600 leading-none">Student Name</p>
+                    <p class="text-[13px] font-extrabold text-slate-950 uppercase leading-tight">${d.studentName}</p>
+                  </div>
+                </div>
+                ${[
+                  ['user', 'Mother', d.motherName],
+                  ['users', 'Father', d.fatherName],
+                  ['book', 'Class', `${d.studentClass} (${d.section})`],
+                  ['tag', 'Roll', d.rollNo],
+                  ['calendar', 'DOB', d.dob],
+                  ['map-pin', 'Address', d.address],
+                  ['phone', 'Mobile', d.mobile]
+                ].map(([icon, lbl, val]) => `
+                  <div class="flex items-center gap-1.5">
+                    <i data-lucide="${icon}" class="w-3 h-3 shrink-0" style="color:${orange};"></i>
+                    <p class="truncate"><span class="font-semibold text-slate-700">${lbl}</span> <strong class="text-slate-950">${val}</strong></p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="relative z-10 px-4 pb-1.5 flex justify-between items-end">
+              ${renderSignatureBadge(d, false)}
+            </div>
+
+            ${d.extraRibbon ? `
+              <div class="relative z-20 py-2.5 px-3 rounded-t-2xl text-center text-white font-bold text-[12px] tracking-wide uppercase" style="background:${orange};">
+                ${d.schoolAddress}
+              </div>` : `<div class="pb-3 text-center text-xs font-bold" style="color:${orange};">${d.schoolAddress}</div>`}
+          `;
+          break;
+        }
+
+        // ---------------------------------------------------------------------
+        // 8. ROYAL PURPLE & WHITE ORNATE (IMG_9935 - White + Victorian Purple)
+        // ---------------------------------------------------------------------
+        case 'purple-ornate': {
+          const purple = d.overrideColors ? d.accent : '#4c1d95';
+          const bg = d.overrideColors ? d.primary : '#faf5ff';
+          canvas.style = `background-color: ${bg}; color: #1e1b4b;`;
+
+          canvas.innerHTML = `
+            ${d.outerFrame ? `
+              <div class="absolute inset-1.5 border-2 pointer-events-none z-20" style="border-color:${purple};">
+                <div class="absolute inset-0.5 border border-amber-500/50"></div>
+              </div>` : ''}
+
+            <div class="relative z-10 pt-5 px-4 text-center">
+              ${renderMetaRow(d, 'text-purple-800/80')}
+              ${renderSchoolLogo(d, 'border-purple-700')}
+              <h1 class="font-royal font-bold text-[20px] leading-tight uppercase" style="color:${purple};">${d.schoolName}</h1>
+              ${d.extraRibbon ? `
+                <div class="mt-1.5 inline-block px-4 py-1 rounded-full text-white font-bold text-[9.5px] tracking-widest uppercase shadow" style="background:${purple};">
+                  STUDENT INFORMATION
+                </div>` : ''}
+            </div>
+
+            <div class="relative z-10 px-4 py-1 grid grid-cols-12 gap-3 items-center my-auto">
+              <div class="col-span-5 text-center">
+                <div class="w-full aspect-[3/4] border-2 p-1.5 bg-white shadow-md" style="border-color:${purple};">
+                  <div class="w-full h-full border border-amber-500/70 bg-slate-100 flex items-center justify-center overflow-hidden">
+                    ${d.photo
+                      ? `<img src="${d.photo}" class="w-full h-full object-cover" />`
+                      : `<i data-lucide="camera" class="w-9 h-9 text-slate-400"></i>`}
+                  </div>
+                </div>
+                <span class="block text-[9px] font-bold mt-1 tracking-widest" style="color:${purple};">PHOTO</span>
+              </div>
+
+              <div class="col-span-7 text-left space-y-1 text-[10.5px] border-l pl-2.5" style="border-color:${purple}33;">
+                <div>
+                  <p class="text-[9px] font-bold" style="color:${purple};">👤 Student Name:</p>
+                  <p class="text-[13px] font-extrabold text-slate-950 uppercase leading-tight">${d.studentName}</p>
+                </div>
+                <p><span class="font-bold" style="color:${purple};">Mother:</span> <strong>${d.motherName}</strong></p>
+                <p><span class="font-bold" style="color:${purple};">Father:</span> <strong>${d.fatherName}</strong></p>
+                <p><span class="font-bold" style="color:${purple};">Class:</span> <strong>${d.studentClass}</strong></p>
+                <p><span class="font-bold" style="color:${purple};">Roll:</span> <strong>${d.rollNo}</strong> &nbsp; <span class="font-bold" style="color:${purple};">Sec:</span> <strong>${d.section}</strong></p>
+                <p><span class="font-bold" style="color:${purple};">DOB:</span> <strong>${d.dob}</strong></p>
+                <p><span class="font-bold" style="color:${purple};">Address:</span> <strong>${d.address}</strong></p>
+                <p><span class="font-bold" style="color:${purple};">Mobile:</span> <strong>${d.mobile}</strong></p>
+              </div>
+            </div>
+
+            <div class="relative z-10 px-4 pb-1 flex justify-between items-end">
+              ${renderSignatureBadge(d, false)}
+            </div>
+
+            ${d.extraRibbon ? `
+              <div class="relative z-20 mx-3 mb-3 py-2 px-3 rounded-lg border border-amber-400 text-center text-white font-royal font-bold text-[11.5px] tracking-wider uppercase shadow" style="background:${purple};">
+                ${d.schoolAddress}
+              </div>` : `<div class="pb-3 text-center text-xs font-bold" style="color:${purple};">${d.schoolAddress}</div>`}
+          `;
+          break;
+        }
+
+        // ---------------------------------------------------------------------
+        // 9. RED & BLACK ESPORTS / MODERN (IMG_9934 - High-Contrast Black/Red)
+        // ---------------------------------------------------------------------
+        case 'red-esports': {
+          const red = d.overrideColors ? d.accent : '#dc2626';
+          const dark = d.overrideColors ? d.primary : '#141416';
+          canvas.style = `background-color: #f8fafc; color: #0f172a;`;
+
+          canvas.innerHTML = `
+            ${d.outerFrame ? `<div class="absolute inset-1.5 border-2 pointer-events-none z-20" style="border-color:${dark};"></div>` : ''}
+
+            <!-- Bold Black & Red Header Block -->
+            <div class="relative z-10 pt-3.5 pb-3 px-4 text-center" style="background:${dark};">
+              ${renderMetaRow(d, 'text-zinc-400')}
+              ${renderSchoolLogo(d, 'border-red-500')}
+              <h1 class="font-esports font-bold text-[22px] leading-none tracking-wide uppercase text-white">
+                ${d.schoolName}
+              </h1>
+              ${d.extraRibbon ? `
+                <div class="mt-2 inline-block px-4 py-0.5 text-[10px] font-esports font-bold tracking-widest uppercase text-white" style="background:${red};">
+                  STUDENT INFORMATION
+                </div>` : ''}
+            </div>
+
+            <div class="relative z-10 px-4 py-1.5 grid grid-cols-12 gap-3 items-center my-auto">
+              <!-- Tech Photo Box with Top PHOTO Tab -->
+              <div class="col-span-5">
+                <div class="rounded-lg border-2 overflow-hidden shadow-lg bg-white" style="border-color:${dark};">
+                  <div class="text-center text-[8.5px] font-esports font-bold py-0.5 tracking-widest border-b" style="color:${red}; border-color:${dark};">PHOTO</div>
+                  <div class="w-full aspect-[3/4] bg-zinc-100 flex items-center justify-center overflow-hidden">
+                    ${d.photo
+                      ? `<img src="${d.photo}" class="w-full h-full object-cover" />`
+                      : `<i data-lucide="camera" class="w-9 h-9 text-zinc-400"></i>`}
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-span-7 text-left space-y-1 text-[10.5px]">
+                <div>
+                  <p class="text-[9.5px] font-bold" style="color:${red};">Student Name</p>
+                  <p class="text-[14px] font-esports font-bold text-zinc-950 uppercase leading-tight">: ${d.studentName}</p>
+                </div>
+                <p class="font-semibold"><span style="color:${red};">●</span> Mother : <strong>${d.motherName}</strong></p>
+                <p class="font-semibold"><span style="color:${red};">●</span> Father : <strong>${d.fatherName}</strong></p>
+                <p class="font-semibold"><span style="color:${red};">●</span> Class : <strong>${d.studentClass} (${d.section})</strong></p>
+                <p class="font-semibold"><span style="color:${red};">●</span> Roll : <strong>${d.rollNo}</strong></p>
+                <p class="font-semibold"><span style="color:${red};">●</span> DOB : <strong>${d.dob}</strong></p>
+                <p class="font-semibold"><span style="color:${red};">●</span> Address : <strong>${d.address}</strong></p>
+                <p class="font-semibold"><span style="color:${red};">●</span> Mobile : <strong>${d.mobile}</strong></p>
+              </div>
+            </div>
+
+            <div class="relative z-10 px-4 pb-1.5 flex justify-between items-end">
+              ${renderSignatureBadge(d, false)}
+            </div>
+
+            ${d.extraRibbon ? `
+              <div class="relative z-20 py-2.5 px-3 text-center text-white font-esports font-bold text-[13px] tracking-wider uppercase border-t-4" style="background:${dark}; border-color:${red};">
+                ${d.schoolAddress} 📍
+              </div>` : `<div class="pb-3 text-center text-xs font-bold" style="color:${dark};">${d.schoolAddress}</div>`}
+          `;
+          break;
+        }
+
+        // ---------------------------------------------------------------------
+        // 10. CLASSIC GREEN ACADEMIC (IMG_9933 - Forest Green + White Crisp)
+        // ---------------------------------------------------------------------
+        case 'green-academic': {
+          const green = d.overrideColors ? d.accent : '#15803d';
+          canvas.style = `background-color: #ffffff; color: #14532d;`;
+
+          canvas.innerHTML = `
+            ${d.outerFrame ? `<div class="absolute inset-1.5 border-2 pointer-events-none z-20" style="border-color:${green};"></div>` : ''}
+
+            <div class="relative z-10 pt-3 px-3">
+              <div class="py-2.5 px-3 text-center text-white" style="background:${green};">
+                ${renderMetaRow(d, 'text-emerald-100')}
+                ${renderSchoolLogo(d, 'border-white')}
+                <h1 class="font-esports font-bold text-[21px] leading-tight tracking-wide uppercase">${d.schoolName}</h1>
+              </div>
+              <p class="text-[8px] font-bold tracking-[0.22em] text-center py-1.5 border-b uppercase" style="color:${green}; border-color:${green}44;">
+                LEARNING • DISCIPLINE • EXCELLENCE
+              </p>
+            </div>
+
+            <div class="relative z-10 px-4 py-1 grid grid-cols-12 gap-3 items-center my-auto">
+              <div class="col-span-5">
+                <div class="w-full aspect-[3/4] border-2 p-1.5" style="border-color:${green};">
+                  <div class="w-full h-full border border-dashed flex items-center justify-center overflow-hidden" style="border-color:${green};">
+                    ${d.photo
+                      ? `<img src="${d.photo}" class="w-full h-full object-cover" />`
+                      : `<span class="font-esports font-bold text-lg tracking-widest opacity-60" style="color:${green};">PHOTO</span>`}
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-span-7 text-left space-y-1 text-[10.5px] font-semibold">
+                <p class="font-extrabold text-[11.5px] uppercase" style="color:${green};">Student Name : ${d.studentName}</p>
+                <p>Mother Name : ${d.motherName}</p>
+                <p>Father Name : ${d.fatherName}</p>
+                <p>Class : ${d.studentClass}</p>
+                <p>Roll No : ${d.rollNo}</p>
+                <p>Address : ${d.address}</p>
+                <p>D.O.B. : ${d.dob}</p>
+                <p>Section : ${d.section}</p>
+                <p>Mobile No : ${d.mobile}</p>
+              </div>
+            </div>
+
+            <div class="relative z-10 px-4 pb-1 flex justify-between items-end">
+              ${renderSignatureBadge(d, false)}
+              <span class="text-xs" style="color:${green};">🌿</span>
+            </div>
+
+            ${d.extraRibbon ? `
+              <div class="relative z-20 mx-2.5 mb-2.5 py-2 px-3 text-center text-white font-esports font-bold text-[13px] tracking-wider uppercase" style="background:${green};">
+                ${d.schoolAddress}
+              </div>` : `<div class="pb-3 text-center text-xs font-bold" style="color:${green};">${d.schoolAddress}</div>`}
+          `;
+          break;
+        }
+
+        // ---------------------------------------------------------------------
+        // 11. ROYAL SAPPHIRE DAMASK POSTER (IMG_9938 - Deep Royal Blue + Gold)
+        // ---------------------------------------------------------------------
+        case 'sapphire-damask': {
+          const blueBg = d.overrideColors ? d.primary : '#062863';
+          const gold = d.overrideColors ? d.accent : '#f59e0b';
+          canvas.className += ' bg-damask-overlay text-white';
+          canvas.style = `background: radial-gradient(circle at center, #0c3b8e 0%, ${blueBg} 100%);`;
+
+          canvas.innerHTML = `
+            ${d.outerFrame ? `
+              <div class="absolute inset-1.5 border-2 pointer-events-none z-20" style="border-color:${gold};">
+                <div class="absolute inset-1 border border-amber-200/50"></div>
+              </div>` : ''}
+
+            <div class="relative z-10 pt-4 px-4 text-center">
+              ${renderMetaRow(d, 'text-amber-200')}
+              ${renderSchoolLogo(d, 'border-amber-400')}
+              <div class="border-y-2 py-1.5 px-2 bg-blue-950/60" style="border-color:${gold};">
+                <h1 class="font-royal font-extrabold text-[18px] leading-tight uppercase gold-text">${d.schoolName}</h1>
+                <p class="text-[8px] font-bold tracking-[0.24em] text-amber-200 mt-0.5 uppercase">STUDENT INFORMATION POSTER</p>
+              </div>
+            </div>
+
+            <div class="relative z-10 px-4 py-1 grid grid-cols-12 gap-3 items-center my-auto">
+              <div class="col-span-5 text-center">
+                <div class="w-full aspect-[3/4] ornate-photo-border p-1.5 rounded-sm">
+                  <div class="w-full h-full bg-[#e9d8be] border border-amber-900 flex flex-col items-center justify-center overflow-hidden">
+                    ${d.photo
+                      ? `<img src="${d.photo}" class="w-full h-full object-cover" />`
+                      : `<i data-lucide="camera" class="w-8 h-8 text-amber-800/50 mb-1"></i>
+                         <span class="font-royal font-bold text-xs text-amber-900/70">PHOTO</span>`}
+                  </div>
+                </div>
+                <span class="block text-[7.5px] font-bold tracking-wider text-amber-200 mt-1">PASTE STUDENT PHOTO HERE</span>
+              </div>
+
+              <div class="col-span-7 text-left space-y-1">
+                <div class="flex items-center gap-1.5 pb-1 border-b border-amber-400/40">
+                  <i data-lucide="user-square" class="w-4 h-4 text-amber-300"></i>
+                  <span class="font-royal font-bold text-[11px] text-amber-300 tracking-wider">STUDENT DETAILS</span>
+                </div>
+                <p class="text-[10.5px] font-extrabold text-amber-300 uppercase">Student Name : <span class="text-white">${d.studentName}</span></p>
+                <p class="text-[10px]"><span class="text-amber-200 font-semibold">Mother Name :</span> ${d.motherName}</p>
+                <p class="text-[10px]"><span class="text-amber-200 font-semibold">Father Name :</span> ${d.fatherName}</p>
+                <p class="text-[10px]"><span class="text-amber-200 font-semibold">Class :</span> ${d.studentClass} &nbsp; <span class="text-amber-200 font-semibold">Roll :</span> ${d.rollNo}</p>
+                <p class="text-[10px]"><span class="text-amber-200 font-semibold">Section :</span> ${d.section}</p>
+                <p class="text-[10px]"><span class="text-amber-200 font-semibold">D.O.B. :</span> ${d.dob}</p>
+                <p class="text-[10px]"><span class="text-amber-200 font-semibold">Address :</span> ${d.address}</p>
+                <p class="text-[10px]"><span class="text-amber-200 font-semibold">Mobile No :</span> ${d.mobile}</p>
+              </div>
+            </div>
+
+            <div class="relative z-10 px-4 pb-1 flex justify-between items-end">
+              ${renderSignatureBadge(d, false)}
+            </div>
+
+            <div class="relative z-20 pb-3 px-4 text-center">
+              ${d.extraRibbon ? `
+                <div class="border-2 rounded-full py-1.5 px-3 bg-blue-950/90 shadow-lg" style="border-color:${gold};">
+                  <p class="font-royal font-extrabold text-[11.5px] tracking-wider text-amber-300 uppercase">${d.schoolAddress}</p>
+                </div>` : `<p class="text-xs font-bold text-amber-300">${d.schoolAddress}</p>`}
+              <p class="text-[7.5px] text-amber-100/80 mt-1">Affiliated • Est. Excellence in Education</p>
+            </div>
+          `;
+          break;
+        }
+      }
+
+      // Re-initialize Lucide icons inside dynamically rendered card
+      lucide.createIcons();
+    }
+
+    // Handle Image Uploads (Student Photo, School Logo, Principal Signature)
+    function handleImageUpload(event, type) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const dataUrl = e.target.result;
+        if (type === 'studentPhoto') {
+          uploadedImages.studentPhoto = dataUrl;
+          document.getElementById('formPhotoThumb').innerHTML = `<img src="${dataUrl}" class="w-full h-full object-cover" />`;
+          showToast('Photo Added', 'Student photo updated on your ID card!');
+        } else if (type === 'logo') {
+          uploadedImages.logo = dataUrl;
+          document.getElementById('logoFileName').textContent = file.name.slice(0, 15) + '...';
+          showToast('Logo Added', 'School logo placed on your ID card!');
+        } else if (type === 'signature') {
+          uploadedImages.signature = dataUrl;
+          showToast('Signature Added', 'Principal signature image applied!');
+        }
+        renderActiveTemplate();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleCreateClick() {
+      renderActiveTemplate();
+      showToast('ID Card Updated!', 'Your 9:16 Student ID Card is ready to save or share!');
+      if (window.innerWidth < 1024) {
+        document.getElementById('idCardCanvas').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function clearAllFields() {
+      const ids = [
+        'inputStudentName', 'inputMotherName', 'inputFatherName',
+        'inputClass', 'inputSection', 'inputRollNo', 'inputDob',
+        'inputAddress', 'inputMobile', 'inputUdise', 'inputSession'
+      ];
+      ids.forEach(id => { document.getElementById(id).value = ''; });
+      uploadedImages = { studentPhoto: '', logo: '', signature: '' };
+      document.getElementById('formPhotoThumb').innerHTML = `<i data-lucide="user" class="w-6 h-6 text-slate-500"></i>`;
+      document.getElementById('logoFileName').textContent = 'Upload School Logo';
+      renderActiveTemplate();
+      showToast('Cleared', 'All student fields have been cleared.');
+    }
+
+    function loadDemoData() {
+      document.getElementById('inputSchoolName').value = 'MACKENZIE MIDDLE SCHOOL';
+      document.getElementById('inputSchoolAddress').value = 'GAIGHAT, PATNA-800007';
+      document.getElementById('inputUdise').value = '10280104502';
+      document.getElementById('inputSession').value = '2026-27';
+      document.getElementById('inputPrincipalName').value = 'Preety';
+      document.getElementById('inputStudentName').value = 'RAHUL RAJPUT';
+      document.getElementById('inputMotherName').value = 'SUNITA DEVI';
+      document.getElementById('inputFatherName').value = 'RAJESH RAJPUT';
+      document.getElementById('inputClass').value = 'VIII';
+      document.getElementById('inputSection').value = 'A';
+      document.getElementById('inputRollNo').value = '14';
+      document.getElementById('inputDob').value = '15/08/2012';
+      document.getElementById('inputAddress').value = 'GAIGHAT, PATNA';
+      document.getElementById('inputMobile').value = '9876543210';
+      renderActiveTemplate();
+      showToast('Sample Loaded', 'Rahul Rajput sample details restored!');
+    }
+
+    // Export High-Res 9:16 PNG Image
+    async function downloadIdCard() {
+      const cardEl = document.getElementById('idCardCanvas');
+      const btn = document.getElementById('downloadBtn');
+      const originalHtml = btn.innerHTML;
+
+      try {
+        btn.disabled = true;
+        btn.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i> Generating HD PNG...`;
+        lucide.createIcons();
+
+        const canvas = await html2canvas(cardEl, {
+          scale: 3,
+          useCORS: true,
+          backgroundColor: null
+        });
+
+        const studentName = (document.getElementById('inputStudentName').value.trim() || 'Student').replace(/\s+/g, '_');
+        const link = document.createElement('a');
+        link.download = `${studentName}_ID_Card_TeamWarriors.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+
+        showToast('Saved to Photos!', 'Your 9:16 HD Student ID Card image has been downloaded.');
+      } catch (err) {
+        console.error(err);
+        showToast('Export Error', 'Could not generate image. Please try again.');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+        lucide.createIcons();
+      }
+    }
+
+    // Share ID Card via Web Share API or fallback download
+    async function shareIdCard() {
+      const cardEl = document.getElementById('idCardCanvas');
+      try {
+        const canvas = await html2canvas(cardEl, { scale: 2, useCORS: true });
+        canvas.toBlob(async (blob) => {
+          const studentName = (document.getElementById('inputStudentName').value.trim() || 'Student').replace(/\s+/g, '_');
+          const file = new File([blob], `${studentName}_ID_Card.png`, { type: 'image/png' });
+
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              title: 'Student ID Card - Team Warriors',
+              text: 'Generated using Student ID Card Generator by Team Warriors',
+              files: [file]
+            });
+            showToast('Shared!', 'ID card shared successfully.');
+          } else {
+            downloadIdCard();
+          }
+        }, 'image/png');
+      } catch (err) {
+        downloadIdCard();
+      }
+    }
+
+    // Initialize on Page Load
+    window.addEventListener('DOMContentLoaded', () => {
+      buildTemplateGallery();
+      renderActiveTemplate();
+    });
+  </script>
+</body>
+</html>
